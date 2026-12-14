@@ -1,0 +1,252 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>10544 Louisiana Ave - small-lot sensitivity</title>
+<style>
+:root{--navy:#1F4E78;--ink:#1d1d1f;--mute:#6b7280;--line:#e5e7eb;--good:#2e7d32;--bad:#c62828;--bg:#f7f7f5}
+*{box-sizing:border-box} body{margin:0;font:14px/1.4 -apple-system,Segoe UI,Calibri,Arial,sans-serif;color:var(--ink);background:var(--bg)}
+header{background:var(--navy);color:#fff;padding:16px 22px} header h1{margin:0;font-size:19px} header p{margin:4px 0 0;opacity:.85;font-size:12.5px}
+main{display:grid;grid-template-columns:minmax(300px,380px) 1fr;gap:16px;padding:16px 22px;max-width:1400px;margin:auto}
+main>*{min-width:0} .card{overflow-x:auto} #kpiwrap{grid-column:1/-1;margin-bottom:0}
+@media(max-width:900px){main{grid-template-columns:1fr} #kpiwrap{position:sticky;top:0;z-index:5;box-shadow:0 2px 6px rgba(0,0,0,.08)} .kpi .d{display:none} .kpi .v{font-size:15px} .kpi .l{font-size:8.5px;letter-spacing:0} .kpi{padding:4px 6px} .kpis{grid-template-columns:repeat(4,1fr)!important;gap:5px}}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-bottom:14px}
+.card h2{margin:0 0 8px;font-size:12.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--navy)}
+details{border-top:1px solid var(--line);padding:6px 0} details summary{cursor:pointer;font-weight:600;color:var(--navy);padding:4px 0}
+.sl{margin:9px 0} .sl label{display:flex;justify-content:space-between;font-size:12.5px;gap:8px} .sl label b{font-variant-numeric:tabular-nums;white-space:nowrap}
+.sl .base{font-size:10.5px;color:var(--mute)} .sl.chg label span{color:#b45309;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--navy)}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+
+.kpi{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:#fff} .kpi .v{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:10.5px;color:var(--mute);text-transform:uppercase;letter-spacing:.03em} .kpi .d{font-size:11.5px;font-variant-numeric:tabular-nums}
+.up{color:var(--good)} .dn{color:var(--bad)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px} @media(max-width:1100px){.grid2{grid-template-columns:1fr}}
+table{width:100%;border-collapse:collapse;font-size:12.5px} td,th{padding:5px 4px;border-bottom:1px solid var(--line)} td.n,th.n{text-align:right;font-variant-numeric:tabular-nums}
+.hm td{text-align:center;font-variant-numeric:tabular-nums;border:1px solid #fff;font-size:11.5px} .hm th{font-size:11px;color:var(--mute);font-weight:600}
+.hm td.cur{outline:2px solid var(--ink);outline-offset:-2px;font-weight:700}
+.chk{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line);font-size:12.5px} .ok{color:var(--good);font-weight:700} .no{color:var(--bad);font-weight:700}
+button,select{background:var(--navy);color:#fff;border:0;border-radius:6px;padding:7px 12px;cursor:pointer;font-size:12.5px} select{background:#fff;color:var(--ink);border:1px solid var(--line)}
+svg text{font-family:inherit} footer{max-width:1400px;margin:0 auto 30px;padding:0 22px;color:var(--mute);font-size:11.5px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+</style></head><body>
+<header><h1>10544 Louisiana Ave, Los Angeles 90025 &middot; Small-lot homes sensitivity</h1>
+<p>SB 684 / SB 1123 subdivision, R1-1-O, 5,927 sf lot. Move any slider; every result, chart and check recalculates. Base case = the last math run (4 homes &times; 1,850 sf, $975K land, $250/sf).</p></header>
+<main>
+<div id="kpiwrap" class="card"><div class="row"><h2 style="margin:0;flex:1">Results</h2>
+  <label style="font-size:12px">Chart metric <select id="metric"><option value="profit_l">Profit (levered)</option><option value="coc">Cash on cash</option><option value="irr_l">Levered IRR</option><option value="yoc">Yield on cost</option><option value="margin">Margin on sales</option></select></label></div>
+  <div class="kpis" id="kpis"></div></div>
+<section><div class="card"><h2>Inputs</h2><div class="row"><button id="reset">Reset to base case</button></div><div id="sliders"></div></div></section>
+<section>
+ <div class="grid2">
+  <div class="card"><h2>What moves the result most</h2><div id="tornado"></div><div class="base" style="font-size:11px;color:var(--mute)">Each bar moves one input by the step shown, from the current settings. Bars ignore code limits (for example a 5th home).</div></div>
+  <div class="card"><h2>Result vs sale price</h2><div id="pricechart"></div></div>
+  <div class="card"><h2>Sale price &times; hard cost</h2><div id="heat"></div></div>
+  <div class="card"><h2>Homes &times; home size</h2><div id="heat2"></div></div>
+  <div class="card"><h2>Where the money goes</h2><div id="costs"></div></div>
+  <div class="card"><h2>Equity cash over time</h2><div id="cash"></div></div>
+ </div>
+ <div class="grid2">
+  <div class="card"><h2>Code checks (screens, not approvals)</h2><div id="checks"></div></div>
+  <div class="card"><h2>Budget and returns</h2><table id="tbl"></table></div>
+ </div>
+</section></main>
+<footer>Model: land at month 0; 60% of soft costs over pre-development, permits and fees at permit; hard, GC, contingency, demolition and the rest of soft costs evenly over construction.
+Equity funds the first (1 &minus; loan %) of cost, then the loan draws; loan fee paid at first draw; interest accrues monthly and is added to the loan; home sales repay the loan before equity.
+Cash on cash = levered profit / peak equity (not annualized). Yield on cost = profit / total cost incl. interest. Code checks: Gov. Code 66499.41 (1,200 sf minimum, 960 sf with a 1,200 sf average from 2027; 1,750 sf average net habitable, net assumed 92% of gross),
+65852.28 (FAR floor 1.25 for 2027 filings), LAMC 12.21.1 (28 ft flat roof, R1), floor-to-floor 11 ft + 1.5 ft parapet. Sources column labels each base input.</footer>
+<script>
+// Small-lot for-sale development engine (monthly). Shared by the slider page and the node test.
+function irr(cfs) {
+  // monthly IRR by bisection; returns null if no sign change
+  const npv = r => cfs.reduce((s, c, t) => s + c / Math.pow(1 + r, t), 0);
+  let lo = -0.99, hi = 1.0;
+  if (npv(lo) * npv(hi) > 0) return null;
+  for (let i = 0; i < 200; i++) {
+    const mid = (lo + hi) / 2;
+    if (npv(lo) * npv(mid) <= 0) hi = mid; else lo = mid;
+  }
+  return (lo + hi) / 2;
+}
+
+function run(p) {
+  const homes = Math.max(1, Math.round(p.homes));
+  const gsf = homes * p.home_sf;                                   // total building SF
+  // ---- budget (before financing) ----
+  const land = p.land + p.land_close_pct * p.land;
+  const demo = p.demo;
+  const hard = gsf * p.hard_psf + homes * p.site_per_home;         // vertical + per-home site/flood/methane
+  const cont = hard * p.cont_pct;
+  const gc = (hard + cont) * p.gc_pct;
+  const soft = homes * p.soft_per_home;
+  const fees = homes * p.fees_per_home;
+  const P = Math.round(p.predev_m), C = Math.round(p.build_m);
+  const carry = p.carry_m * (P + C);                                // tax/insurance/security while held
+  const base = land + demo + hard + cont + gc + soft + fees + carry;
+
+  // ---- sales ----
+  const price = p.price * Math.pow(1 + p.price_growth, (P + C) / 12);
+  const net_price = price * (1 - p.sell_pct);
+  const first_sale = P + C + 1 - Math.round(p.presale_m);           // closing month of the first home
+  const pace = Math.max(0.25, p.pace);
+  const sales = new Array(400).fill(0);
+  let sold = 0, m = first_sale;
+  while (sold < homes - 1e-9) { const n = Math.min(pace, homes - sold); sales[m] += n; sold += n; m++; }
+  const last_sale = m - 1;
+  const T = Math.max(last_sale, P + C) + 1;
+
+  // ---- monthly costs (unlevered) ----
+  const cost = new Array(T).fill(0);
+  cost[0] += land;
+  const pre = soft * 0.6;                                           // design/engineering in pre-development
+  for (let t = 1; t <= P; t++) cost[t] += pre / Math.max(P, 1) + p.carry_m;
+  if (P === 0) cost[0] += pre;
+  cost[P] += fees;                                                  // permits/fees paid at permit issuance
+  const vert = (hard + cont + gc + demo + soft * 0.4) * Math.pow(1 + p.cost_growth, P / 12);
+  const escal = vert - (hard + cont + gc + demo + soft * 0.4);
+  for (let t = P + 1; t <= P + C; t++) cost[t] += vert / C + p.carry_m;
+  const rev = new Array(T).fill(0);
+  for (let t = 0; t < T; t++) rev[t] = sales[t] * net_price;
+  const tdc_unlev = base + escal;
+
+  // ---- financing: equity first, then loan draws; interest capitalized; sales repay loan first ----
+  const commit = p.ltc * tdc_unlev;
+  const eq_req = tdc_unlev - commit;
+  let eq_in = 0, bal = 0, drawn = 0, interest = 0, points = 0, pointsPaid = false;
+  const eqcf = new Array(T).fill(0), lev_bal = new Array(T).fill(0);
+  for (let t = 0; t < T; t++) {
+    let need = cost[t];
+    // equity tranche
+    const e = Math.min(need, Math.max(0, eq_req - eq_in)); eq_in += e; need -= e; eqcf[t] -= e;
+    if (need > 0 && !pointsPaid) { points = p.points * commit; eqcf[t] -= points; pointsPaid = true; }
+    const d = Math.min(need, Math.max(0, commit - drawn)); drawn += d; bal += d; need -= d;
+    if (need > 0) eqcf[t] -= need;                                // overrun above commitment -> equity
+    const i = bal * p.rate / 12; interest += i; bal += i;           // capitalized
+    let cash = rev[t];
+    const pay = Math.min(cash, bal); bal -= pay; cash -= pay;
+    if (t === T - 1 && bal > 0) { eqcf[t] -= bal; bal = 0; }       // payoff at end
+    eqcf[t] += cash; lev_bal[t] = bal;
+  }
+  const unlev = cost.map((c, t) => rev[t] - c);
+  const revenue = rev.reduce((a, b) => a + b, 0);
+  const tdc = tdc_unlev + interest + points;
+  const profit_u = revenue - tdc_unlev, profit_l = revenue - tdc;
+  let cum = 0, peak = 0; const cumEq = [];
+  for (const c of eqcf) { cum += c; peak = Math.min(peak, cum); cumEq.push(cum); }
+  let cumU = 0, peakU = 0; for (const c of unlev) { cumU += c; peakU = Math.min(peakU, cumU); }
+  const ann = r => r === null ? null : Math.pow(1 + r, 12) - 1;
+  const be_price = (tdc / homes) / (1 - p.sell_pct) / Math.pow(1 + p.price_growth, (P + C) / 12);
+  return {
+    homes, gsf, land, demo, hard, cont, gc, soft, fees, carry, escal, interest, points, tdc, tdc_unlev,
+    price, revenue, profit_u, profit_l, months: T, last_sale, first_sale,
+    margin: profit_l / (price * homes), yoc: profit_l / tdc, yoc_u: profit_u / tdc_unlev,
+    irr_u: ann(irr(unlev)), irr_l: ann(irr(eqcf)), peak_eq: -peak, peak_u: -peakU,
+    coc: profit_l / (-peak), em: (profit_l + -peak) / (-peak), be_price, cumEq,
+    per_home: profit_l / homes, cost_per_home: tdc / homes,
+    // code checks (statute screens; not approvals)
+    lot_avg: p.lot_sf / homes, far: gsf / p.lot_sf,
+    net_hab: p.home_sf * p.net_ratio,
+    height: p.stories * p.ftf + p.parapet + p.flood_raise,
+  };
+}
+
+
+const SL=[["lot_sf", "Lot size (sf)", 3000, 15000, 25, 5927, "int", "Site and program", "Assessor"], ["homes", "Homes (lots)", 1, 10, 1, 4, "int", "Site and program", "Team program"], ["home_sf", "Home size incl. JADU (sf)", 800, 2500, 25, 1850, "int", "Site and program", "Team program"], ["land", "Land price", 500000, 2000000, 25000, 975000, "money", "Land", "Listing (pending)"], ["land_close_pct", "Land closing costs (% of price)", 0, 0.04, 0.0025, 0, "pct2", "Land", "Assumption"], ["demo", "Demolition (whole site)", 0, 150000, 5000, 0, "money", "Land", "Assumption"], ["hard_psf", "Hard cost ($/sf)", 150, 450, 5, 250, "dollar", "Construction costs", "Given"], ["gc_pct", "GC fee (%)", 0, 0.15, 0.005, 0.07, "pct1", "Construction costs", "Given"], ["cont_pct", "Contingency (% of hard)", 0, 0.15, 0.005, 0, "pct1", "Construction costs", "Assumption"], ["site_per_home", "Site, flood and methane extras (per home)", 0, 100000, 2500, 0, "money", "Construction costs", "Assumption"], ["cost_growth", "Cost escalation (per year)", 0, 0.1, 0.005, 0, "pct1", "Construction costs", "Assumption"], ["soft_per_home", "Soft costs (per home)", 10000, 100000, 2500, 40000, "money", "Soft costs and fees", "Scaled from Wilton"], ["fees_per_home", "City fees and permits (per home)", 10000, 120000, 2500, 50000, "money", "Soft costs and fees", "Scaled from Wilton"], ["carry_m", "Taxes and insurance while held ($/month)", 0, 10000, 250, 0, "money", "Soft costs and fees", "Assumption"], ["price", "Sale price per home", 700000, 1600000, 10000, 1100000, "money", "Sales", "Scenario"], ["price_growth", "Price change (per year)", -0.05, 0.08, 0.005, 0, "pct1", "Sales", "Assumption"], ["sell_pct", "Selling and closing costs (%)", 0, 0.08, 0.0025, 0.05, "pct2", "Sales", "Assumption"], ["pace", "Sales pace (homes per month)", 0.5, 4, 0.5, 1, "dec1", "Sales", "Assumption"], ["presale_m", "First closing before completion (months)", 0, 6, 1, 0, "int", "Sales", "Assumption"], ["ltc", "Construction loan (% of cost)", 0, 0.95, 0.05, 0.8, "pct0", "Financing", "Assumption"], ["rate", "Loan interest rate", 0.03, 0.12, 0.0025, 0.05, "pct2", "Financing", "SLBI slide (~5%)"], ["points", "Loan fee (points)", 0, 0.03, 0.0025, 0.01, "pct2", "Financing", "Assumption"], ["predev_m", "Pre-development, map and permits (months)", 0, 24, 1, 6, "int", "Time", "Assumption"], ["build_m", "Construction (months)", 6, 30, 1, 14, "int", "Time", "Assumption"], ["stories", "Stories", 1, 3, 1, 2, "int", "Code checks", "Team program"], ["flood_raise", "Floor raised for flood zone (ft)", 0, 6, 0.5, 4, "dec1", "Code checks", "CRC R322.2.1 (AO 3 ft + 1)"]];
+const FIXED={"ftf": 11, "parapet": 1.5, "net_ratio": 0.92};
+const P={...FIXED}; SL.forEach(s=>P[s[0]]=s[5]);
+const BASE=run({...P});
+const fmt={int:v=>Math.round(v).toLocaleString(),money:v=>'$'+Math.round(v).toLocaleString(),dollar:v=>'$'+(+v).toFixed(0),
+ pct0:v=>(v*100).toFixed(0)+'%',pct1:v=>(v*100).toFixed(1)+'%',pct2:v=>(v*100).toFixed(2)+'%',dec1:v=>(+v).toFixed(1)};
+const M={profit_l:['Profit (levered)',v=>money(v)],coc:['Cash on cash',pct],irr_l:['Levered IRR',pct],yoc:['Yield on cost',pct],margin:['Margin on sales',pct]};
+function money(v){return (v<0?'-$':'$')+Math.abs(Math.round(v)).toLocaleString()}
+function km(v){const a=Math.abs(v);return (v<0?'-':'')+(a>=1e6?'$'+(a/1e6).toFixed(2)+'M':'$'+Math.round(a/1e3)+'K')}
+function pct(v){return v==null||!isFinite(v)?'n/a':(v*100).toFixed(1)+'%'}
+function dl(v,b,f,isPct){if(v==null||b==null)return '';const d=v-b;if(Math.abs(d)<1e-9)return '<span style="color:var(--mute)">base</span>';
+ return '<span class="'+(d>0?'up':'dn')+'">'+(d>0?'+':'')+(isPct?(d*100).toFixed(1)+' pts':f(d))+'</span>'}
+// sliders
+const box=document.getElementById('sliders');let grp='',det;
+SL.forEach(s=>{if(s[7]!==grp){grp=s[7];det=document.createElement('details');det.open=['Site and program','Construction costs','Sales','Financing','Time'].includes(grp);
+ det.innerHTML='<summary>'+grp+'</summary>';box.appendChild(det)}
+ const d=document.createElement('div');d.className='sl';d.id='w_'+s[0];
+ d.innerHTML='<label><span>'+s[1]+'</span><b id="v_'+s[0]+'"></b></label><input type="range" id="s_'+s[0]+'" min="'+s[2]+'" max="'+s[3]+'" step="'+s[4]+'" value="'+s[5]+'"><div class="base">Base '+fmt[s[6]](s[5])+' &middot; '+s[8]+'</div>';
+ det.appendChild(d);d.querySelector('input').addEventListener('input',e=>{P[s[0]]=+e.target.value;draw()})});
+document.getElementById('reset').onclick=()=>{SL.forEach(s=>{P[s[0]]=s[5];document.getElementById('s_'+s[0]).value=s[5]});draw()};
+document.getElementById('metric').onchange=draw;
+// svg helpers
+const NS='http://www.w3.org/2000/svg';
+function svg(w,h){return '<svg viewBox="0 0 '+w+' '+h+'" width="100%" style="max-height:'+(h*1.4)+'px">'}
+function lineChart(xs,series,xf,yf,curX,w=520,h=240){
+ const L=62,R=10,T=10,B=32;const all=series.flatMap(s=>s.y).filter(v=>v!=null&&isFinite(v));let y0=Math.min(0,...all),y1=Math.max(...all);if(y1===y0)y1=y0+1;
+ const X=x=>L+(x-xs[0])/(xs[xs.length-1]-xs[0])*(w-L-R),Y=y=>T+(y1-y)/(y1-y0)*(h-T-B);let o=svg(w,h);
+ for(let i=0;i<=4;i++){const v=y0+(y1-y0)*i/4;o+='<line x1="'+L+'" x2="'+(w-R)+'" y1="'+Y(v)+'" y2="'+Y(v)+'" stroke="#eee"/><text x="'+(L-6)+'" y="'+(Y(v)+4)+'" font-size="10" text-anchor="end" fill="#6b7280">'+yf(v)+'</text>'}
+ o+='<line x1="'+L+'" x2="'+(w-R)+'" y1="'+Y(0)+'" y2="'+Y(0)+'" stroke="#999"/>';
+ xs.forEach((x,i)=>{if(i%Math.ceil(xs.length/6)===0)o+='<text x="'+X(x)+'" y="'+(h-12)+'" font-size="10" text-anchor="middle" fill="#6b7280">'+xf(x)+'</text>'});
+ series.forEach(s=>{o+='<polyline fill="none" stroke="'+s.c+'" stroke-width="2.2" points="'+xs.map((x,i)=>s.y[i]==null?'':X(x)+','+Y(s.y[i])).join(' ')+'"/>'});
+ if(curX!=null)o+='<line x1="'+X(curX)+'" x2="'+X(curX)+'" y1="'+T+'" y2="'+(h-B)+'" stroke="#b45309" stroke-dasharray="4 3"/>';
+ o+=series.map((s,i)=>'<rect x="'+(L+8+i*150)+'" y="'+(T+2)+'" width="10" height="10" fill="'+s.c+'"/><text x="'+(L+22+i*150)+'" y="'+(T+11)+'" font-size="10.5">'+s.n+'</text>').join('');
+ return o+'</svg>'}
+function heat(rows,cols,rf,cf,fn,curR,curC,mk,bad){
+ const vals=rows.map(r=>cols.map(c=>fn(r,c)));const flat=vals.flat().filter(v=>v!=null&&isFinite(v));const mn=Math.min(...flat),mx=Math.max(...flat);
+ const col=v=>{if(v==null||!isFinite(v))return '#eee';const t=v<0?Math.max(-1,v/Math.abs(mn||1)):Math.min(1,v/(mx||1));
+  return t<0?'rgb(255,'+Math.round(255+t*130)+','+Math.round(255+t*130)+')':'rgb('+Math.round(255-t*120)+',255,'+Math.round(255-t*120)+')'};
+ let o='<table class="hm"><tr><th></th>'+cols.map(c=>'<th>'+cf(c)+'</th>').join('')+'</tr>';
+ rows.forEach((r,i)=>{o+='<tr><th>'+rf(r)+'</th>'+cols.map((c,j)=>'<td class="'+(r===curR&&c===curC?'cur':'')+'" style="background:'+(bad&&bad(r,c)?'#e5e7eb;color:#9ca3af':col(vals[i][j]))+'">'+mk(vals[i][j])+(bad&&bad(r,c)?' \u2715':'')+'</td>').join('')+'</tr>'});
+ return o+'</table>'}
+function near(arr,v){return arr.reduce((a,b)=>Math.abs(b-v)<Math.abs(a-v)?b:a)}
+function draw(){
+ SL.forEach(s=>{document.getElementById('v_'+s[0]).textContent=fmt[s[6]](P[s[0]]);document.getElementById('w_'+s[0]).classList.toggle('chg',P[s[0]]!==s[5])});
+ const r=run({...P}),b=BASE,met=document.getElementById('metric').value,[mn,mf]=M[met],isP=met!=='profit_l';
+ const K=[['Profit (levered)',r.profit_l,b.profit_l,money,0],['Cash on cash',r.coc,b.coc,pct,1],['Levered IRR',r.irr_l,b.irr_l,pct,1],['Yield on cost',r.yoc,b.yoc,pct,1],
+  ['Profit per home',r.per_home,b.per_home,money,0],['Peak equity',r.peak_eq,b.peak_eq,money,0],['Break-even price/home',r.be_price,b.be_price,money,0],['Unlevered IRR',r.irr_u,b.irr_u,pct,1]];
+ document.getElementById('kpis').innerHTML=K.map(k=>{let d=dl(k[1],k[2],k[3],k[4]);if(k[0].startsWith('Peak')||k[0].startsWith('Break'))d=d.replace(/class="up"/,'class="X"').replace(/class="dn"/,'class="up"').replace(/class="X"/,'class="dn"');
+  return '<div class="kpi"><div class="l">'+k[0]+'</div><div class="v">'+(k[4]?pct(k[1]):km(k[1]))+'</div><div class="d">'+d+'</div></div>'}).join('');
+ // tornado
+ const TV=[['price','Sale price \u00b110%',v=>v*1.1,v=>v*0.9],['hard_psf','Hard cost \u00b110%',v=>v*1.1,v=>v*0.9],['home_sf','Home size \u00b1200 sf',v=>v+200,v=>v-200],
+  ['homes','Homes \u00b11',v=>v+1,v=>v-1],['land','Land \u00b110%',v=>v*1.1,v=>v*0.9],['rate','Interest \u00b12 pts',v=>v+0.02,v=>Math.max(0,v-0.02)],
+  ['build_m','Construction \u00b14 months',v=>v+4,v=>Math.max(3,v-4)],['predev_m','Pre-development \u00b16 months',v=>v+6,v=>Math.max(0,v-6)],
+  ['soft_per_home','Soft costs \u00b125%',v=>v*1.25,v=>v*0.75],['fees_per_home','City fees \u00b125%',v=>v*1.25,v=>v*0.75],
+  ['pace','Sales pace \u00b10.5/month',v=>v+0.5,v=>Math.max(0.5,v-0.5)],['ltc','Loan % \u00b110 pts',v=>Math.min(0.95,v+0.1),v=>Math.max(0,v-0.1)],
+  ['sell_pct','Selling costs \u00b11 pt',v=>v+0.01,v=>Math.max(0,v-0.01)],['site_per_home','Site/flood extras +$25K/home',v=>v+25000,v=>v]];
+ const cur=r[met];const rows=TV.map(t=>{const hi=run({...P,[t[0]]:t[2](P[t[0]])})[met],lo=run({...P,[t[0]]:t[3](P[t[0]])})[met];return {n:t[1],hi:hi-cur,lo:lo-cur}})
+  .sort((a,c)=>Math.max(Math.abs(c.hi),Math.abs(c.lo))-Math.max(Math.abs(a.hi),Math.abs(a.lo)));
+ {const w=520,rh=20,L=190,h=rows.length*rh+24;const mx=Math.max(...rows.flatMap(x=>[Math.abs(x.hi||0),Math.abs(x.lo||0)]))||1;const cx=L+(w-L-10)/2,S=(w-L-10)/2/mx;
+  let o=svg(w,h)+'<line x1="'+cx+'" x2="'+cx+'" y1="0" y2="'+(h-20)+'" stroke="#999"/>';
+  rows.forEach((x,i)=>{const y=i*rh+3;o+='<text x="'+(L-6)+'" y="'+(y+12)+'" font-size="10.5" text-anchor="end">'+x.n+'</text>';
+   [[x.hi,'up'],[x.lo,'dn']].forEach(([d])=>{if(d==null||!isFinite(d))return;const x0=d<0?cx+d*S:cx;o+='<rect x="'+x0+'" y="'+y+'" width="'+Math.max(1,Math.abs(d)*S)+'" height="'+(rh-6)+'" fill="'+(d>=0?'#2e7d32':'#c62828')+'" opacity=".8"/>'})});
+  o+='<text x="'+cx+'" y="'+(h-6)+'" font-size="10" text-anchor="middle" fill="#6b7280">change in '+mn+(isP?' (pts)':'')+' &middot; widest bar = '+(isP?(mx*100).toFixed(1)+' pts':km(mx))+'</text>';
+  document.getElementById('tornado').innerHTML=o+'</svg>'}
+ // price chart
+ const xs=[];for(let v=700000;v<=1600000;v+=25000)xs.push(v);
+ const yL=xs.map(v=>run({...P,price:v})[met]);const series=[{n:mn,y:yL,c:'#1F4E78'}];
+ if(met==='profit_l')series.push({n:'Profit (unlevered)',y:xs.map(v=>run({...P,price:v}).profit_u),c:'#9ca3af'});
+ if(met==='irr_l')series.push({n:'Unlevered IRR',y:xs.map(v=>run({...P,price:v}).irr_u),c:'#9ca3af'});
+ document.getElementById('pricechart').innerHTML=lineChart(xs,series,v=>'$'+(v/1e6).toFixed(2)+'M',isP?pct:km,P.price)+'<div style="font-size:11px;color:var(--mute)">Dashed line = current price. Break-even: '+money(r.be_price)+' per home.</div>';
+ // heatmaps
+ const pr=[];for(let k=-4;k<=4;k++)pr.push(Math.round((P.price+k*50000)/10000)*10000);const hc=[];for(let k=-3;k<=3;k++)hc.push(P.hard_psf+k*25);
+ document.getElementById('heat').innerHTML=heat(pr,hc,v=>v>=1e6?'$'+(v/1e6).toFixed(2)+'M':'$'+(v/1e3).toFixed(0)+'K',v=>'$'+v+'/sf',(a,c)=>run({...P,price:a,hard_psf:c})[met],P.price,P.hard_psf,isP?pct:km)
+  +'<div style="font-size:11px;color:var(--mute)">Rows: sale price per home. Columns: hard cost. Box = current.</div>';
+ const hs=[];for(let k=1;k<=8;k++)hs.push(k);const sz=[];for(let k=-3;k<=3;k++)sz.push(P.home_sf+k*150);
+ document.getElementById('heat2').innerHTML=heat(hs,sz,v=>v+' homes',v=>v+' sf',(a,c)=>{const x=run({...P,homes:a,home_sf:c});return x[met]},Math.round(P.homes),P.home_sf,isP?pct:km,
+  (a,c)=>a>Math.floor(P.lot_sf/1200)||a*c/P.lot_sf>1.25+1e-9||c*P.net_ratio>1750)
+  +'<div style="font-size:11px;color:var(--mute)">Same sale price per home. Grey cells marked \u2715 fail a code check (lot size, FAR 1.25 or the 1,750 sf average). Lot size limits homes to '+Math.floor(P.lot_sf/1200)+'.</div>';
+ // cost bars
+ const parts=[['Land',r.land,'#1F4E78'],['Demolition',r.demo,'#64748b'],['Hard',r.hard,'#2563eb'],['Contingency',r.cont,'#60a5fa'],['GC fee',r.gc,'#93c5fd'],['Soft',r.soft,'#a78bfa'],['City fees',r.fees,'#c084fc'],['Carry',r.carry,'#f59e0b'],['Escalation',r.escal,'#fb923c'],['Interest + fee',r.interest+r.points,'#ef4444']].filter(p=>p[1]>0.5);
+ {const w=520,h=70;let x=0,o=svg(w,h);const tot=r.tdc;parts.forEach(p=>{const ww=p[1]/tot*w;o+='<rect x="'+x+'" y="0" width="'+ww+'" height="26" fill="'+p[2]+'"><title>'+p[0]+' '+money(p[1])+'</title></rect>';x+=ww});
+  o+='</svg><table>'+parts.map(p=>'<tr><td><span style="display:inline-block;width:10px;height:10px;background:'+p[2]+';margin-right:6px"></span>'+p[0]+'</td><td class="n">'+money(p[1])+'</td><td class="n">'+(p[1]/tot*100).toFixed(1)+'%</td></tr>').join('')
+   +'<tr><td><b>Total cost</b></td><td class="n"><b>'+money(tot)+'</b></td><td class="n">'+money(r.cost_per_home)+'/home</td></tr></table>';
+  document.getElementById('costs').innerHTML=o}
+ // equity curve
+ {const ms=r.cumEq.map((_,i)=>i);document.getElementById('cash').innerHTML=lineChart(ms,[{n:'Cumulative equity cash',y:r.cumEq,c:'#1F4E78'}],v=>'m'+v,km,null)
+  +'<div style="font-size:11px;color:var(--mute)">Lowest point = peak equity '+money(r.peak_eq)+'. Project length '+r.months+' months; homes close months '+r.first_sale+'\u2013'+r.last_sale+'.</div>'}
+ // checks
+ const maxLots=Math.floor(P.lot_sf/1200);
+ const C=[['Lots at 1,200 sf average (66499.41(a)(3))',fmt.int(r.lot_avg)+' sf avg',r.lot_avg>=1200],['Homes allowed by lot size',r.homes+' of '+maxLots,r.homes<=maxLots],
+  ['FAR (2027 floor 1.25; City may allow more only by its own rules)',r.far.toFixed(2),r.far<=1.25+1e-9],['Average net habitable \u2264 1,750 sf (a)(6)',fmt.int(r.net_hab)+' sf',r.net_hab<=1750],
+  ['Height \u2264 28 ft flat roof (LAMC 12.21.1)',r.height.toFixed(1)+' ft',r.height<=28],['Homes \u2264 10 (a)(1)',r.homes,r.homes<=10]];
+ document.getElementById('checks').innerHTML=C.map(c=>'<div class="chk"><span>'+c[0]+'</span><span>'+c[1]+' <span class="'+(c[2]?'ok':'no')+'">'+(c[2]?'OK':'FAILS')+'</span></span></div>').join('');
+ // table
+ const T=[['Homes / total sf',r.homes+' / '+fmt.int(r.gsf)+' sf'],['Sale price (at completion)',money(r.price)],['Revenue, net of selling costs',money(r.revenue)],['Cost before financing',money(r.tdc_unlev)],
+  ['Interest + loan fee',money(r.interest+r.points)],['Total cost',money(r.tdc)],['Profit unlevered / levered',money(r.profit_u)+' / '+money(r.profit_l)],['Margin on sales',pct(r.margin)],
+  ['Yield on cost unlevered / levered',pct(r.yoc_u)+' / '+pct(r.yoc)],['Peak equity',money(r.peak_eq)],['Equity multiple',r.em.toFixed(2)+'x'],['Cash on cash',pct(r.coc)],['IRR unlevered / levered',pct(r.irr_u)+' / '+pct(r.irr_l)]];
+ document.getElementById('tbl').innerHTML=T.map(t=>'<tr><td>'+t[0]+'</td><td class="n">'+t[1]+'</td></tr>').join('');
+}
+draw();
+</script></body></html>
